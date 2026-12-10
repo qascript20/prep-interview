@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="How PrepSpace handles interview answers, voice, saved practice and subscription details in the current local preview.">
+  <meta name="description" content="How InterviewSpace AI handles interview answers, voice, saved practice and subscription details in the current local preview.">
   <meta name="theme-color" content="#203a5f">
-  <title>Privacy · PrepSpace</title>
+  <title>Privacy | InterviewSpace AI</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=8880f9ad7e">
   <link rel="stylesheet" href="public.css?v=d65c4abfa9">
@@ -16,7 +16,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="site-nav">
-    <a href="/#/" class="brand"><span class="brand-mark">p<span>.</span></span><span>prepspace<small>INTERVIEW PRACTICE</small></span></a>
+    <a href="/#/" class="brand"><span class="brand-mark" aria-hidden="true">i<span>.</span></span><span>InterviewSpace AI<small>INTERVIEW PRACTICE</small></span></a>
     <span class="flow-header-note">Your next interview starts here.</span>
     <a class="flow-home-link" href="/#/home?setup=1">Interview setup</a>
   </div></header>
@@ -26,17 +26,20 @@
         <span class="studio-eyebrow">PRIVACY AT PREPSPACE</span>
         <h1>Your practice.<br><em>Your privacy.</em></h1>
         <p>What you share, what we save, and the choices you have.</p>
-        <span class="privacy-version">Local preview · Updated 24 November 2026</span>
+        <span class="privacy-version">Local preview · Updated 25 November 2026</span>
       </header>
       <div class="privacy-summary" aria-label="Privacy at a glance">
-        <article><span>INTERVIEW ANSWERS</span><h2>Processed when you send.</h2><p>Your answers and chosen voice recordings go to our AI provider to run the mock interview.</p></article>
-        <article><span>SAVED PRACTICE</span><h2>Resume your progress.</h2><p>Settings, question counts, the current question and latest feedback are saved privately.</p></article>
-        <article><span>PAYMENT DETAILS</span><h2>Checkout through Stripe.</h2><p>When enabled, payment card details are entered on Stripe. PrepSpace does not receive your full card number.</p></article>
+        <article><span>INTERVIEW ANSWERS</span><h2>Processed when you send.</h2><p>Reviewed text passes local content checks before it is sent to our AI provider. Raw microphone audio is not uploaded.</p></article>
+        <article><span>SAVED PRACTICE</span><h2>Resume your progress.</h2><p>Settings, session progress, the current question and latest feedback are saved privately.</p></article>
+        <article><span>PAYMENT DETAILS</span><h2>Checkout through Stripe.</h2><p>When enabled, payment card details are entered on Stripe. InterviewSpace AI does not receive your full card number.</p></article>
       </div>
       <div class="privacy-layout">
         <nav class="privacy-contents" aria-label="On this page">
           <span>ON THIS PAGE</span>
           <a href="#interviews">AI interviews & voice</a>
+          <a href="#moderation">Content checks</a>
+          <a href="#resume-review">Resume reviews</a>
+          <a href="#question-bank">Question banks</a>
           <a href="#storage">Storage & retention</a>
           <a href="#payments">Subscriptions</a>
           <a href="#choices">Your choices</a>
@@ -45,28 +48,31 @@
         <div class="privacy-sections">
           <section id="interviews">
             <h2>AI interviews and voice</h2>
-            <p>When you agree and start an interview, PrepSpace sends your selected role, business domain, language, experience level, target company and optional topic focus to <strong>Google Gemini</strong>. Your submitted answers and recent conversation context help it generate relevant questions and feedback.</p>
-            <p>Nova reads questions, requested explanations and illustrative answers using Google Gemini’s AI voice. The generated text is sent to the speech service and the resulting audio is kept only in page memory. If AI voice is unavailable, a local browser voice may be used, with a visible notice. You can stop playback. AI help is labelled as assistance and is not independent candidate work. Requested explanations and illustrative answers are cached privately with the current free question until you answer it or delete your workspace.</p><p>Voice answers are optional. Recording begins only when you choose <strong>Start speaking</strong> and allow microphone access. Free voice answers are sent as short recordings; subscriber voice sessions stream audio while you are speaking. You can finish recording, use text instead, or end the session.</p>
-            <p>PrepSpace does not save submitted answer text or raw audio as interview records. The current question and AI feedback are saved and may refer to what you said. The full conversation remains in the open page unless you download it or choose to continue through checkout.</p>
-            <p>Google processes the content under its own service terms. Its retention and use of content depend on the configured service and applicable terms; PrepSpace’s free offer does not identify Google’s billing tier. We do not promise that provider copies are immediately deleted. Read the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API data terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</p>
+            <p>When you agree and start an interview, InterviewSpace AI sends your selected role, business domain, language, experience level, target company and optional topic focus to <strong>Google Gemini</strong>. Your submitted answers and recent conversation context help it generate relevant questions and feedback.</p>
+            <p>Nova reads questions, requested explanations and illustrative answers using Google Gemini’s AI voice. The generated text is sent to the speech service and the resulting audio is kept only in page memory. If AI voice is unavailable, a local browser voice may be used, with a visible notice. You can stop playback. AI help is labelled as assistance and is not independent candidate work. Requested explanations and illustrative answers are cached privately with the current question until you answer it or delete your workspace.</p><p>Voice answers are optional. When supported by your browser with an installed English language pack, <strong>Start speaking</strong> uses on-device transcription with local processing required. Review and edit the resulting text before choosing <strong>Send answer</strong>. Raw audio is not accepted by the interview server or sent to Gemini. There is no cloud transcription fallback; type your answer if local transcription is unavailable. Nova’s spoken replies still use Gemini text-to-speech.</p>
+            <p>InterviewSpace AI does not save submitted answer text or raw audio as interview records. The current question and AI feedback are saved and may refer to what you said. The full conversation remains in the open page unless you download it or choose to continue through checkout.</p>
+            <p>Google processes the content under its own service terms. Its retention and use of content depend on the configured service and applicable terms; InterviewSpace AI’s free offer does not identify Google’s billing tier. We do not promise that provider copies are immediately deleted. Read the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API data terms</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</p>
             <aside class="privacy-note">Use fictional examples. Avoid passwords, client records, employer secrets, payment card numbers and other sensitive personal information. Nova is an AI interviewer; feedback may be mistaken.</aside>
           </section>
-          <section id="company-search"><h2>Company suggestions from Wikidata</h2><p>When you type at least three characters in Target company, your browser sends the search text directly to Wikidata, operated by the Wikimedia Foundation, to find company suggestions. Wikidata also receives connection information such as your IP address. Interview answers and other form fields are not sent with these searches. Suggestions and company classifications are cached only in page memory. You can keep a manually entered company instead. The company name you choose is saved with your interview settings and sent to Gemini when you start an interview.</p><p>Company data is available under CC0. See <a href="https://www.wikidata.org/wiki/Wikidata:Data_access" target="_blank" rel="noopener noreferrer">Wikidata data access</a> and the <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>.</p></section><section id="storage">
+          <section id="question-bank"><h2>Common and company-specific question banks</h2><p>The common bank is available on Basic and Pro. Company-specific collections require a verified Pro subscription before question content is returned. Company names, practice contexts and availability counts are public. Collections are original hypothetical practice, not reported or verified questions from an employer’s hiring process.</p><p>Reading questions does not call Gemini or use an interview or resume-review allowance. Role, round, language and text-search filters run in your browser; search text is not sent to an AI provider. Choosing a company requests that collection from this application’s server. Question-bank responses stay in page memory and are not saved as user study records by this feature.</p></section>
+          <section id="resume-review"><h2>ATS resume reviews</h2><p>Basic includes three successful AI resume reviews per account; Pro includes unlimited reviews while its monthly subscription is active. With your agreement, anonymised resume text and the optional job description are checked locally for detected abuse or confidential-data patterns, then sent to Google Gemini for readability and job-fit feedback. Remove contact details, client names, personal identifiers and employer secrets before sending.</p><p>Resume text, the job description and generated review are kept in the open tab and are not saved in the application database as resume records. The database stores only a request identifier, account identifier, plan, time and completion status to enforce allowances and protect availability. Failed and blocked reviews do not consume Basic reviews. Reviews made on Pro do not consume the Basic allowance. Local document tools process DOCX, text-based PDF and TXT files in your browser. The original file is not uploaded. Text extraction can lose ordering or formatting; verify the editable preview. Local ATS checks use observable text and file-layout signals, not a vendor ATS simulation or hiring prediction. With explicit AI-review consent, extracted and edited text plus bounded layout signals (such as table counts) are sent to the review service. No original binary file is sent. Saved format recipes contain only a name and styling settings, are private to your account, and can be deleted or exported with account data. Your document text is not included in saved formats. Word, PDF, HTML and text downloads are generated locally. Google processes submitted text under its service terms, described above.</p></section>
+          <section id="moderation"><h2>Abuse and confidential-data checks</h2><p>Application checks inspect interview settings, submitted text, conversation history, generated responses and text sent for speech. Detected abusive or threatening language, credentials, private keys, personal identifiers, payment-card patterns, internal system addresses and explicitly labelled confidential material are blocked. Company-search text is checked in your browser before a Wikidata request.</p><p>Checks use local rules; rejected text is not sent to an external moderation service. The error identifies a broad category without repeating the detected content. Rejected input is not saved as an interview answer and does not use a question. Your editable draft and setup preferences may remain in your browser. Generated responses that fail checks are withheld before display, speech or storage.</p><p>These checks primarily cover English and common data patterns. They cannot reliably identify every secret, identity, confidential business fact, language or disguised phrase. They are not a guarantee of anonymity or confidentiality. Use invented examples and placeholders such as <code>[CLIENT]</code>, <code>&lt;API_KEY&gt;</code> and <code>user@example.test</code>; do not submit real sensitive information. Gemini also applies provider safety filters to interview text and coaching requests.</p></section>
+          <section id="company-search"><h2>Company suggestions from Wikidata</h2><p>When you type at least three characters in Target company, your browser checks the query for detected abuse or confidential-data patterns, then sends permitted search text directly to Wikidata, operated by the Wikimedia Foundation, to find company suggestions. Wikidata also receives connection information such as your IP address. Interview answers and other form fields are not sent with these searches. Suggestions and company classifications are cached only in page memory. You can keep a manually entered company instead. The company name you choose is saved with your interview settings and sent to Gemini when you start an interview.</p><p>Company data is available under CC0. See <a href="https://www.wikidata.org/wiki/Wikidata:Data_access" target="_blank" rel="noopener noreferrer">Wikidata data access</a> and the <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Privacy Policy</a>.</p></section><section id="storage">
             <h2>Storage and retention</h2>
-            <p>In this local preview, the application database is on the computer running PrepSpace. It stores your interview settings, free-question progress, current question, latest feedback and session usage metadata. If you use coding practice, saved drafts, code submissions, results, explanations and reported issues may also be stored.</p>
+            <p>In this local preview, the application database is on the computer running InterviewSpace AI. It stores your interview settings, free and subscriber interview progress, current question, latest feedback, session timing and usage metadata. Session timing and completion enforce the one-interview Basic allowance. If you use coding practice, saved drafts, code submissions, results, explanations and reported issues may also be stored.</p>
             <p>Your browser stores preparation preferences and drafts. An essential cookie identifies your local workspace and lasts for up to one year, refreshed when you use the service. It is not a public sign-in account. Anyone with access to the same browser profile may be able to access that workspace.</p>
             <p>If you choose the paid continuation, recent interview context can be kept in this tab’s session storage for up to one hour. It is removed when resumed or discarded; expired context is removed when the checkout flow next checks it. Use <strong>Discard saved interview context</strong> on the subscription page to remove it earlier. Closing the tab normally clears this tab-scoped storage.</p>
             <p>Saved server records currently have no automatic expiry. They remain until the site owner removes them or your workspace data is deleted. Application logs record routes and status codes, rather than answer text or audio. Optional practice telemetry is off by default. This preview has no advertising trackers.</p>
           </section>
           <section id="payments">
             <h2>Subscriptions and payment information</h2>
-            <p>When checkout is enabled and you choose to subscribe, PrepSpace sends your name, email and subscription order information to <strong>Stripe</strong>. You enter payment details on Stripe’s hosted checkout. PrepSpace saves contact details, payment references and subscription status to verify access and manage the subscription. Billing contact details are not sent to the AI interviewer.</p>
+            <p>When checkout is enabled and you choose to subscribe, InterviewSpace AI sends your name, email and subscription order information to <strong>Stripe</strong>. You enter payment details on Stripe’s hosted checkout. InterviewSpace AI saves contact details, payment references and subscription status to verify access and manage the subscription. Billing contact details are not sent to the AI interviewer.</p>
             <p>Stripe handles its own payment records and retention. Read the <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Stripe Privacy Policy</a>. Checkout is not active in the current local preview.</p>
           </section>
           <section id="choices">
             <h2>Your choices</h2>
             <ul>
-              <li><strong>Choose what to share.</strong> AI interviews require your agreement. Voice is optional, and you can stop recording or end a conversation at any time. Ending a session stops new submissions; it cannot recall content already processed.</li>
+              <li><strong>Choose what to share.</strong> AI interviews require your agreement. Voice is optional, and you can stop on-device dictation or end a conversation at any time. Ending a session stops new submissions; it cannot recall content already processed.</li>
               <li><strong>Keep a copy.</strong> Use <strong>Download transcript</strong> before leaving the interview page. Protect the downloaded file if it contains personal information.</li>
               <li><strong>Request access, correction or deletion.</strong> Contact the person operating this local installation. The application supports a workspace export and deletion. Keep access to the same browser workspace so the operator can identify your records.</li>
               <li><strong>Manage your subscription.</strong> When payments are enabled, use Stripe’s billing portal from the subscription page. An active subscription must be scheduled to cancel before workspace deletion. Deletion removes practice records and billing contact details; usage and payment references remain for accounting. It does not automatically delete records held by Stripe or Google.</li>
@@ -75,13 +81,13 @@
           </section>
           <section id="about">
             <h2>About this preview</h2>
-            <p>This notice describes the current local PrepSpace installation, operated by its site owner. For privacy questions, contact the person who provided you with access. A public privacy contact, operator identity and hosting-specific processing details have not been configured.</p>
+            <p>This notice describes the current local InterviewSpace AI installation, operated by its site owner. For privacy questions, contact the person who provided you with access. A public privacy contact, operator identity and hosting-specific processing details have not been configured.</p>
             <p>AI and payment providers may process information outside your country under their own terms. This preview does not promise UK-only processing or a particular international transfer arrangement. The notice will need updating if the website’s operator, hosting or data handling changes.</p>
           </section>
         </div>
       </div>
     </main>
-    <footer class="flow-footer"><span>PrepSpace · Practise for the role you want.</span><a href="/#/">Back to interview setup</a></footer>
+    <footer class="flow-footer"><span>InterviewSpace AI · Practise for the role you want.</span><a href="/#/">Back to interview setup</a></footer>
   </div>
 </body>
 </html>

@@ -1,9 +1,10 @@
+import {assertSafeText} from '../hosted/content-moderation.mjs';
 const ROOTS=new Set(['Q783794']);
 const qid=id=>/^Q\d+$/.test(id||'');
 export const claimIds=(entity,property)=>(entity?.claims?.[property]||[]).filter(c=>c.rank!=='deprecated').map(c=>c.mainsnak?.datavalue?.value?.id).filter(qid);
 export async function searchCompanies(query,{fetcher=fetch,signal,classes=new Map()}={}){
-  query=query.trim();if(query.length<3||query.length>120)return [];
-  async function api(params){const url=new URL('https://www.wikidata.org/w/api.php');url.search=new URLSearchParams({format:'json',origin:'*',...params});const r=await fetcher(url.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Api-User-Agent':'PrepSpace/1.0 (https://github.com/qascript20/prep-interview)'}});if(!r.ok)throw new Error('Company search unavailable');const data=await r.json();if(data.error)throw new Error('Company search unavailable');return data;}
+  query=query.trim();if(query.length<3||query.length>120)return [];assertSafeText(query);
+  async function api(params){const url=new URL('https://www.wikidata.org/w/api.php');url.search=new URLSearchParams({format:'json',origin:'*',...params});const r=await fetcher(url.href,{signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{'Api-User-Agent':'InterviewSpace-AI/1.0 (https://github.com/qascript20/prep-interview)'}});if(!r.ok)throw new Error('Company search unavailable');const data=await r.json();if(data.error)throw new Error('Company search unavailable');return data;}
   const found=await api({action:'wbsearchentities',search:query,language:'en',uselang:'en',type:'item',limit:'10'});
   const candidates=(found.search||[]).filter(x=>qid(x.id)&&/\b(company|companies|corporation|bank|banking|firm|enterprise|business|subsidiary|conglomerate|holdings|retailer|airline|insurer|lender|startup|stock exchange)\b/i.test(x.description||''));if(!candidates.length)return [];
   const {entities={}}=await api({action:'wbgetentities',ids:candidates.map(x=>x.id).join('|'),props:'claims'});

@@ -166,7 +166,8 @@ class Handler(SimpleHTTPRequestHandler):
         if getattr(self,'pilot_cookie',None):self.send_header('Set-Cookie',self.pilot_cookie)
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','same-origin')
-        self.send_header('Cache-Control','no-store' if self.path.endswith(('.html','.js','.css')) or self.path.startswith('/api/') else 'max-age=3600')
+        path=urlsplit(self.path).path
+        self.send_header('Cache-Control','no-store' if path=='/' or path.endswith(('.html','.js','.css')) or path.startswith('/api/') else 'max-age=3600')
         super().end_headers()
     def local_request(self):
         allowed={'127.0.0.1','localhost'}

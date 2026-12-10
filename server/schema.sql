@@ -60,3 +60,39 @@ CREATE TABLE IF NOT EXISTS studio_question_previews (
  created_at TEXT NOT NULL,
  updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS studio_paid_previews (
+ user_id TEXT PRIMARY KEY,
+ id TEXT NOT NULL UNIQUE,
+ selection TEXT NOT NULL,
+ questions_issued INTEGER NOT NULL DEFAULT 0,
+ answers_received INTEGER NOT NULL DEFAULT 0,
+ question TEXT NOT NULL DEFAULT '',
+ summary TEXT NOT NULL DEFAULT '',
+ pending_id TEXT,
+ pending_at TEXT,
+ request_count INTEGER NOT NULL DEFAULT 0,
+ last_response TEXT,
+ month TEXT NOT NULL,
+ reserved_pence INTEGER NOT NULL,
+ created_at TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS resume_review_requests (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL,
+ plan TEXT NOT NULL,
+ created_at TEXT NOT NULL,
+ status TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS resume_review_owner ON resume_review_requests(user_id,created_at);
+
+CREATE TABLE IF NOT EXISTS resume_formats (
+ id TEXT PRIMARY KEY,
+ user_id TEXT NOT NULL,
+ name TEXT NOT NULL,
+ definition TEXT NOT NULL,
+ updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS resume_formats_owner ON resume_formats(user_id,updated_at);

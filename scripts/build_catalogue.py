@@ -20,7 +20,7 @@ def build():
         item['verification'] = verification.get(problem['id'], {}) if verification.get(problem['id'], {}).get('digest') == digest else {'status':'pending'}
         item['testCount'] = len(problem['tests']) if problem['format'] != 'testing' else len(problem['mutants'])
         item['sampleTests'] = [test for test in problem['tests'] if test.get('sample')]
-        item['review'] = {'owner':'PrepSpace content team', 'updated':'2026-11-17', 'practitioner':'pending'}
+        item['review'] = {'owner':'InterviewSpace AI content team', 'updated':'2026-11-17', 'practitioner':'pending'}
         public.append(item)
     (ROOT/'content/catalogue.json').write_text(json.dumps(problems, indent=2)+'\n')
     (ROOT/'dist/pilot-catalogue.js').write_text("'use strict';\nwindow.PILOT_CATALOGUE = "+json.dumps(public, separators=(',',':'))+';\n')

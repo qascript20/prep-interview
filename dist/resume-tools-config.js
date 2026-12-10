@@ -1,0 +1,1 @@
+window.RESUME_TOOLS={"import":"/resume-import-tools.js?v=0b93adbdb6","export":"/resume-export-tools.js?v=42b4baad54","worker":"/resume-pdf-worker.mjs?v=1e64c8240e"};

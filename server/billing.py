@@ -11,7 +11,7 @@ def settings(env):
     valid_origin=url.scheme=='https' or url.scheme=='http' and url.hostname in ('127.0.0.1','localhost')
     local=url.scheme=='http'
     enabled=(not local or env.get('STRIPE_SECRET_KEY','').startswith('sk_test_')) and env.get('BILLING_ENABLED')=='true' and bool(re.fullmatch(r'sk_(test|live)_.+',env.get('STRIPE_SECRET_KEY',''))) and bool(re.fullmatch(r'price_[A-Za-z0-9]+',env.get('STRIPE_PRICE_ID',''))) and bool(env.get('STRIPE_WEBHOOK_SECRET')) and valid_origin and not url.username and not url.password
-    return {'enabled':bool(enabled),'name':'PrepSpace Unlimited','amount':999,'currency':'gbp','interval':'month','intervalCount':1,'testMode':env.get('STRIPE_SECRET_KEY','').startswith('sk_test_')}
+    return {'enabled':bool(enabled),'name':'InterviewSpace AI Pro','amount':999,'currency':'gbp','interval':'month','intervalCount':1,'testMode':env.get('STRIPE_SECRET_KEY','').startswith('sk_test_')}
 def active(row):return bool(row) and row['status']=='active' and row['period_end']>time.time()
 def details(body):
     name=body.get('fullName','').strip() if isinstance(body.get('fullName'),str) else '';email=body.get('email','').strip().lower() if isinstance(body.get('email'),str) else ''
@@ -108,7 +108,7 @@ class Billing:
                 if row and not row['user_id'].startswith('deleted-'):self.save(row['user_id'],self.provider({'operation':'subscription','subscriptionId':id}))
             return {'received':True},200
         except Exception:return {'error':'Billing event could not be processed. Retry delivery.'},503
-PUBLIC_ASSETS={'/','/index.html','/privacy.html','/privacy.css','/styles.css','/theme.css','/public.css','/interview-studio.css','/flow-options.js','/studio-gemini-client.js','/studio-gemini-client.js.LEGAL.txt','/studio-audio.js','/studio-audio-worklet.js','/interview-studio.js','/checkout.js','/flow-app.js','/company-search.js','/favicon.svg','/nova-avatar.svg','/nova-digital-interviewer.jpg','/robots.txt'}
+PUBLIC_ASSETS={'/','/index.html','/privacy.html','/privacy.css','/styles.css','/theme.css','/public.css','/interview-studio.css','/flow-options.js','/studio-gemini-client.js','/studio-gemini-client.js.LEGAL.txt','/studio-audio.js','/studio-audio-worklet.js','/interview-studio.js','/checkout.js','/local-dictation.js','/plans.js','/plans.css','/question-bank.js','/question-bank.css','/resume-review.js','/resume-studio.js','/resume-studio.css','/resume-tools-config.js','/resume-import-tools.js','/resume-export-tools.js','/resume-pdf-worker.mjs','/resume-tools.LICENSE.txt','/resume-import-tools.js.LEGAL.txt','/resume-export-tools.js.LEGAL.txt','/flow-app.js','/company-search.js','/favicon.svg','/nova-avatar.svg','/nova-digital-interviewer.jpg','/robots.txt'}
 def handle_get(handler):
     path=posixpath.normpath(unquote(urlsplit(handler.path).path));path=path[7:] if path.startswith('/client/') else path
     if path!='/api/billing/status' and (path.startswith('/api/') or path in PUBLIC_ASSETS):return False

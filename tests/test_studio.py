@@ -1,4 +1,6 @@
 import json,sys,tempfile,threading,unittest,uuid
+from unittest.mock import patch
+from types import SimpleNamespace
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
 from pilot_api import Pilot
@@ -9,19 +11,25 @@ class StudioTests(unittest.TestCase):
         with self.pilot.db() as db:db.execute("INSERT INTO billing_subscriptions VALUES ('alice','cus_test','sub_test','active',strftime('%s','now')+86400,0,datetime('now'))")
     def tearDown(self):self.pilot.pool.shutdown(wait=True);self.temp.cleanup()
     def body(self,**patch):return dict(role='qa-sdet',round='technical',domain='Investment Banking',language='java',company='SMBC',level='senior',mode='text',minutes=5,focus='',consent=True,requestId=str(uuid.uuid4()),**patch)
-    def test_paid_live_ownership_and_fixed_connection_lease(self):
-        body=self.body();body['minutes']=60
-        a,status=self.studio.post('alice','/api/studio/session',body);self.assertEqual(status,201)
-        self.assertEqual(self.studio.post('bob','/api/studio/end',{'sessionId':a['sessionId']})[1],404)
-        self.studio.post('alice','/api/studio/end',{'sessionId':a['sessionId']})
-        self.assertEqual(self.studio.post('alice','/api/studio/session',self.body())[1],201)
-    def test_provider_failure_refunds_without_leaking_diagnostics(self):
-        def fail(s):raise RuntimeError('secret token diagnostic')
-        self.studio.mint=fail;body,status=self.studio.post('alice','/api/studio/session',self.body());self.assertEqual(status,502);self.assertNotIn('secret',json.dumps(body));self.assertEqual(self.studio.status('alice')['remaining'],None)
-    def test_cancel_during_provisioning(self):
+    def test_paid_interviews_resume_server_moderated_sessions_with_owner_checks(self):
         body=self.body()
-        def mint(s):self.studio.post('alice','/api/studio/end',{'sessionId':body['requestId']});return {'token':'auth_tokens/late'}
-        self.studio.mint=mint;result,status=self.studio.post('alice','/api/studio/session',body);self.assertEqual(status,409);self.assertNotIn('auth_tokens/late',json.dumps(result))
+        with self.pilot.db() as db:db.execute("INSERT INTO studio_paid_previews(user_id,id,selection,month,reserved_pence,created_at,updated_at,question,questions_issued) VALUES ('alice',?,?,strftime('%Y-%m','now'),0,datetime('now'),datetime('now'),'How do you test retries?',1)",(body['requestId'],json.dumps(body)))
+        a,status=self.studio.post('alice','/api/studio/session',body);self.assertEqual(status,200);self.assertTrue(a['moderated']);self.assertNotIn('token',a)
+        self.assertEqual(self.studio.post('bob','/api/studio/end',{'sessionId':a['sessionId']})[1],404)
+        self.assertEqual(self.studio.post('alice','/api/studio/end',{'sessionId':a['sessionId']})[1],200)
+        self.assertEqual(self.studio.post('alice','/api/studio/session',self.body())[0]['sessionId'],a['sessionId'])
+
+    def test_adapter_failure_does_not_leak_diagnostics_or_credentials(self):
+        with patch('interview_studio.subprocess.run',return_value=SimpleNamespace(returncode=1,stdout='secret diagnostic',stderr='provider-key')):
+            body,status=self.studio.post('alice','/api/studio/session',self.body())
+        self.assertEqual(status,503);self.assertNotIn('secret',json.dumps(body));self.assertNotIn('provider-key',json.dumps(body))
+
+    def test_paid_sensitive_setup_is_refused_before_provider_processing(self):
+        body=self.body();body['focus']='password=private-value-for-test'
+        result,status=self.studio.post('alice','/api/studio/session',body)
+        self.assertEqual(status,422);self.assertEqual(result['code'],'content_blocked');self.assertNotIn('private-value-for-test',json.dumps(result))
+        with self.pilot.db() as db:self.assertEqual(db.execute('SELECT count(*) FROM studio_paid_previews').fetchone()[0],0)
+
     def test_plan_budget_survives_deletion(self):
         with self.pilot.db() as db:db.execute("DELETE FROM billing_subscriptions WHERE user_id='alice'")
         self.env['GEMINI_STUDIO_BUDGET_PENCE']='100';body=self.body();body['taskIds']=['2-01-find-duplicate-trade-ids-in-second-occurrence-order'];self.assertEqual(self.studio.post('alice','/api/studio/plan',body)[1],200);self.assertEqual(self.studio.post('alice','/api/studio/session',self.body())[1],429);self.pilot.delete('alice')
@@ -42,16 +50,25 @@ class StudioTests(unittest.TestCase):
         for domain in ('Invented sector',[],{}):
             body=self.body();body['domain']=domain
             with self.assertRaises(ValueError):validate(body)
-    def test_cancel_before_admission_and_end_after_failure_do_not_use_allowance(self):
-        body=self.body();self.studio.post('alice','/api/studio/end',{'sessionId':body['requestId']});self.assertEqual(self.studio.post('alice','/api/studio/session',body)[1],429)
-        def fail(s):raise RuntimeError('unavailable')
-        self.studio.mint=fail;body=self.body();self.studio.post('alice','/api/studio/session',body);self.studio.post('alice','/api/studio/end',{'sessionId':body['requestId']});self.assertEqual(self.studio.status('alice')['remaining'],None)
+    def test_both_paid_and_free_interviews_use_the_shared_moderated_adapter(self):
+        with patch.object(self.studio,'question_request',return_value=({'moderated':True},200)) as adapter:
+            self.assertEqual(self.studio.post('alice','/api/studio/session',self.body())[1],200)
+            self.assertEqual(adapter.call_args[0][1],'/api/studio/session')
+            self.assertEqual(self.studio.post('alice','/api/studio/preview/answer',{'answer':'Use placeholders.'})[1],200)
+            self.assertEqual(adapter.call_args[0][1],'/api/studio/preview/answer')
 
+    def test_question_bank_bridge_preserves_basic_and_pro_access(self):
+        common,status=self.studio.question_request('bob','/api/question-bank',{'scope':'common'})
+        self.assertEqual(status,200);self.assertEqual(len(common['questions']),36)
+        denied,status=self.studio.question_request('bob','/api/question-bank',{'scope':'company','company':'smbc'})
+        self.assertEqual(status,402);self.assertEqual(denied['questions'],[])
+        paid,status=self.studio.question_request('alice','/api/question-bank',{'scope':'company','company':'smbc'})
+        self.assertEqual(status,200);self.assertEqual(len(paid['questions']),4);self.assertTrue(all(q['companyId']=='smbc' for q in paid['questions']))
     def test_free_question_status_and_consent_use_shared_local_adapter(self):
         with self.pilot.db() as db:
             db.execute("DELETE FROM billing_subscriptions WHERE user_id='alice'")
             db.execute("INSERT INTO studio_trials VALUES ('alice',?,datetime('now'))",(str(uuid.uuid4()),))
-        self.assertEqual(self.studio.status('alice')['remaining'],5)
+        self.assertEqual(self.studio.status('alice')['remaining'],1)
         body=self.body();body['consent']=False
         result,status=self.studio.post('alice','/api/studio/session',body)
         self.assertEqual(status,400);self.assertIn('Confirm',result['error'])

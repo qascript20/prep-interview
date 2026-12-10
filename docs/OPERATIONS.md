@@ -64,8 +64,30 @@ Content issue reports are stored for manual review. No email, Slack or automated
 
 ## AI release gate
 
-AI feedback is intentionally disabled in both backends, including when `PILOT_AI_ENABLED` is accidentally set. There is no external model call or AI grading in this release. Deterministic feedback links to test observations. `research/ai-benchmark.json` contains 50 original fixture descriptions, all awaiting expert review. A future model integration requires a separate reviewed implementation, grounded feedback evaluation, privacy/provider review and the £15/month cap before activation.
+Automated AI grading of coding attempts is disabled in both backends, including when `PILOT_AI_ENABLED` is accidentally set. Interview questions, coaching and spoken replies use Gemini when explicitly enabled; this does not enable AI grading of coding attempts. Deterministic feedback links to test observations. `research/ai-benchmark.json` contains 50 original fixture descriptions, all awaiting expert review. A future model integration requires a separate reviewed implementation, grounded feedback evaluation, privacy/provider review and the £15/month cap before activation.
 
 ## Expansion and distribution
 
 Complete the 12 candidate and four practitioner interviews, external review of all 24 exercises, and two consenting cohorts before expansion. Start Core Banking only with ten reviewed exercises, an accountable reviewer and adequate capacity. Recruiting messages, paid services and public publication remain separate actions; none were performed by implementation.
+
+## Interview content moderation (25 November 2026)
+
+All public Basic and Pro interview turns now pass through `hosted/question-preview.mjs`; the browser receives no direct Gemini Live credential. Paid conversations have their own `studio_paid_previews` table, with no question-count cutoff, and do not reset the free allowance. Apply additive migration `0004_moderated_paid_interviews` before updating a hosted environment. Local schema bootstrap creates the table automatically. Existing direct Live credentials expire on their original short lease; reload old browser tabs to use the moderated interface.
+
+`hosted/content-moderation.mjs` performs deterministic input/output checks without external moderation calls. Rejections return HTTP 422 with broad categories only; matched content is never included in errors. No raw blocked text or audio is written to moderation logs. Text, settings and supplied history are screened before model calls; generated questions, summaries and help are screened before persistence and speech. Provider harm filters are additionally configured for text generation. Company queries receive the same rules before Wikidata traffic.
+
+Voice input requires on-device English transcription (`processLocally=true` plus an already available language pack). The candidate reviews the draft and explicitly sends text. There is no cloud transcription fallback and raw-audio API submissions fail closed. Do not re-enable direct Live or raw-audio input without an equivalent trusted moderation boundary. TTS remains Leda.
+
+Rules cover common English abuse/obfuscations, credential/private-key patterns, emails except reserved example domains, selected personal/financial identifiers, private-network URLs and explicitly labelled confidential data. They cannot detect every sensitive business fact or abusive phrase; do not claim comprehensive DLP or multilingual moderation. Update the versioned policy and regression fixtures when rules change. Privacy disclosures describe these limits. No billing contact fields are sent to interview moderation or the interviewer.
+
+## Basic interview and resume allowances
+
+Basic has one free interview, internally limited to 30 minutes of wall-clock time from the first successful question. The server-owned `created_at` timestamp is the authoritative start and is not refreshed by answers, help, retries, pausing or reconnects. Initial provider failures do not start the clock. Expired and completed interviews cannot be restarted; earlier completed trials remain consumed. The frontend schedules a wrap-up without displaying a countdown or advertising a question limit; all model routes enforce the deadline independently of the browser. Pro interview turns are exempt from this Basic time limit.
+
+Resume reviews use `resume_review_requests` (migration `0005_resume_review_allowances`). It stores metadata only, including the plan at the time of review. Three successful Basic reviews are allowed; failures, moderation blocks and Pro reviews do not consume that allowance. Each account has one pending review, global concurrent reviews are bounded at two, and brief per-minute request limits apply. There is no monthly review count cap for active Pro members. Export/deletion includes this request metadata.
+
+## Question-bank access
+
+The common bank is a public Basic resource at `#/questions`; the company-specific bank is Pro at `#/questions?scope=company`. Both render through the same public UI module, but company questions stay in the server-only `content/question-banks.json` until a verified subscription authorises the API response. Do not move that dataset into `dist/` or expose it as a public asset. Public company metadata contains names, practice context and counts only.
+
+The Worker and local Python/Node bridge share `questionBankRoute`. Common reading has no AI dependency, per-question quota or database prerequisite in the hosted handler. Company requests are checked against current subscription status, return private/no-store responses, and reject unavailable company IDs. Role, round and language filters narrow only the authorised response; client state never grants access. Company collections are original hypothetical practice and must not be advertised as confirmed interview reports. Coding-lab access remains Pro.

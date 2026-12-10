@@ -29,6 +29,27 @@
       "when": 1795516800000,
       "tag": "0003_question_preview",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795603200000,
+      "tag": "0004_moderated_paid_interviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795603200001,
+      "tag": "0005_resume_review_allowances",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795603200002,
+      "tag": "0006_resume_formats",
+      "breakpoints": true
     }
   ]
 }

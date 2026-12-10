@@ -1,7 +1,7 @@
 """Local interview allowances; provider calls use the shared trusted JS adapter."""
 import datetime as dt,json,os,re,shutil,subprocess,uuid
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,parse_qs
 
 ROOT=Path(__file__).resolve().parents[1]
 CATALOGUE=json.loads((ROOT/'content/interview-studio.json').read_text())
@@ -20,10 +20,11 @@ def bounded(value,default,low,high):
     except (ValueError,TypeError):return default
 def settings(env):
     configured=bool(env.get('GEMINI_API_KEY'))
-    return {'configured':configured,'enabled':configured and env.get('GEMINI_STUDIO_ENABLED')=='true','model':env.get('GEMINI_LIVE_MODEL','gemini-3.8-live'),'weeklyLimit':1,'freeQuestions':5,'budgetPence':bounded(env.get('GEMINI_STUDIO_BUDGET_PENCE'),1500,0,1500),'reservationPence':bounded(env.get('GEMINI_STUDIO_RESERVATION_PENCE'),100,100,500)}
+    return {'configured':configured,'enabled':configured and env.get('GEMINI_STUDIO_ENABLED')=='true','model':env.get('GEMINI_LIVE_MODEL','gemini-3.8-live'),'weeklyLimit':1,'freeInterviews':1,'budgetPence':bounded(env.get('GEMINI_STUDIO_BUDGET_PENCE'),1500,0,1500),'reservationPence':bounded(env.get('GEMINI_STUDIO_RESERVATION_PENCE'),100,100,500)}
 def validate(body):
     if not isinstance(body,dict):raise ValueError('Choose your interview settings.')
     body=dict(body)
+    if isinstance(body.get('round'),str):body['round']=CATALOGUE.get('legacyRoundAliases',{}).get(body['round'],body['round'])
     if isinstance(body.get('domain'),str):body['domain']=CATALOGUE.get('legacyDomainAliases',{}).get(body['domain'],body['domain'])
     if body.get('role') not in [x['id'] for x in CATALOGUE['roles']] or body.get('round') not in [x['id'] for x in CATALOGUE['rounds']]:raise ValueError('Choose a valid role and interview round.')
     for name in ('domain','language','level'):
@@ -59,6 +60,10 @@ class Studio:
     def plan(self,user,body):
         try:
             selection=validate({**body,'round':'technical','minutes':5,'mode':'text'})
+            checked=subprocess.run([shutil.which('node') or 'node',str(ROOT/'hosted/moderation-cli.mjs')],input=json.dumps([selection['company'],selection['focus']]),capture_output=True,text=True,cwd=ROOT,timeout=5)
+            if checked.returncode:return {'error':'Content checks are unavailable. Please try again later.'},503
+            verdict=json.loads(checked.stdout)
+            if not verdict['allowed']:return {'error':'Please remove abusive language or confidential data and use fictional placeholders.','code':'content_blocked','categories':verdict['categories']},422
             resources={item['id']:item for item in json.loads((ROOT/'content/preparation-resources.json').read_text())}
             ids=body.get('taskIds')
             if not isinstance(ids,list) or not 1<=len(ids)<=32 or any(not isinstance(id,str) for id in ids) or len(set(ids))!=len(ids) or any(id not in resources or selection['language'] not in resources[id]['languages'] for id in ids):raise ValueError('Choose available learning tasks for this language.')
@@ -81,7 +86,7 @@ class Studio:
             return {'error':'AI priorities could not be prepared. Your curated track is unchanged; retry later.'},502
     def post(self,user,path,body):
         from billing import Billing
-        if path.startswith('/api/studio/preview/') or path in ('/api/studio/session','/api/studio/end') and not Billing(self.pilot,self.env).subscribed(user):return self.question_request(user,path,body)
+        if path=='/api/studio/resume-formats' or path.startswith('/api/studio/resume-review') or path.startswith('/api/studio/preview/') or path in ('/api/studio/session','/api/studio/end'):return self.question_request(user,path,body)
         if path=='/api/studio/plan':return self.plan(user,body)
         if path=='/api/studio/end':
             session=body.get('sessionId','')
@@ -107,7 +112,7 @@ class Studio:
             if recent>=5:return {'error':'Too many connection attempts. Please wait a minute and try again.'},429
             used=db.execute('SELECT count(*) FROM studio_trials WHERE user_id=?',(user,)).fetchone()[0]
             active=db.execute("SELECT id FROM studio_sessions WHERE user_id=? AND status IN ('provisioning','issued') AND expires_at>?",(user,stamp)).fetchone()
-            if not subscribed:return {'error':'Use the five-question free AI mock interview.','code':'free_questions'},402
+            if not subscribed:return {'error':'Use your free AI-powered job interview.','code':'free_interview'},402
             if db.execute('SELECT id FROM studio_sessions WHERE id=?',(id,)).fetchone() or active or (not subscribed and spent+cfg['reservationPence']>cfg['budgetPence']):return {'error':'The interview allowance or capacity is unavailable, or another session is still active. End that session or try after its expiry.'},429
             if not subscribed:db.execute('INSERT INTO studio_trials VALUES (?,?,?)',(user,id,stamp))
             db.execute('INSERT INTO studio_sessions VALUES (?,?,?,?,?,?,?)',(id,user,stamp[:7],stamp,expires,'provisioning',cfg['reservationPence']))
@@ -125,10 +130,12 @@ class Studio:
             return {'error':'Gemini could not start the interview. Check provider setup or retry. No practice answer was graded.'},502
 
 def handle_get(handler):
-    if urlsplit(handler.path).path!='/api/studio/status':return False
+    path=urlsplit(handler.path).path
+    if path not in ('/api/studio/status','/api/studio/resume-review/status','/api/studio/resume-formats','/api/question-bank'):return False
     from pilot_api import instance
     pilot=instance();user=pilot.identity(handler)
-    handler.json_response(Studio(pilot).status(user));return True
+    params={key:values[-1] for key,values in parse_qs(urlsplit(handler.path).query,keep_blank_values=True).items()} if path=='/api/question-bank' else {'read':True} if path=='/api/studio/resume-formats' else {}
+    data,status=Studio(pilot).question_request(user,path,params);handler.json_response(data,status);return True
 def handle_post(handler,body):
     path=urlsplit(handler.path).path
     if not path.startswith('/api/studio/'):return False

@@ -389,7 +389,7 @@
   "rounds": [
     {
       "id": "introduction",
-      "name": "Introduction Round",
+      "name": "Introduction",
       "rubric": [
         "Answered the actual question",
         "Connected experience to the selected role",
@@ -399,9 +399,14 @@
       ]
     },
     {
-      "id": "coding",
-      "name": "Live Coding Round",
+      "id": "technical",
+      "name": "Technical/Coding",
       "rubric": [
+        "Established the requirements and constraints",
+        "Explained the mechanism accurately",
+        "Compared credible alternatives",
+        "Covered failures and recovery",
+        "Proposed evidence or tests to verify the design",
         "Clarified inputs, outputs and assumptions",
         "Selected a suitable data structure",
         "Preserved required ordering and input data",
@@ -410,31 +415,14 @@
       ]
     },
     {
-      "id": "technical",
-      "name": "Technical Round",
-      "rubric": [
-        "Established the requirements and constraints",
-        "Explained the mechanism accurately",
-        "Compared credible alternatives",
-        "Covered failures and recovery",
-        "Proposed evidence or tests to verify the design"
-      ]
-    },
-    {
       "id": "manager",
-      "name": "Manager Round",
+      "name": "HR/Manager",
       "rubric": [
         "Connected the issue to business impact",
         "Made options and trade-offs explicit",
         "Gave a recommendation supported by evidence",
         "Named owners, controls and escalation points",
-        "Adapted the message for senior stakeholders"
-      ]
-    },
-    {
-      "id": "hr",
-      "name": "HR Round",
-      "rubric": [
+        "Adapted the message for senior stakeholders",
         "Answered honestly and professionally",
         "Connected motivation to the role",
         "Used evidence rather than generic claims",
@@ -605,5 +593,9 @@
   "interviewer": {
     "name": "Nova",
     "avatar": "/nova-digital-interviewer.jpg?v=navy-20261124"
+  },
+  "legacyRoundAliases": {
+    "coding": "technical",
+    "hr": "manager"
   }
 }

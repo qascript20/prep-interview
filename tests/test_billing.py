@@ -1,9 +1,13 @@
+import re
 import datetime as dt,hashlib,hmac,json,sys,tempfile,threading,time,unittest,uuid
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
 from pilot_api import Pilot
-from billing import Billing,settings
+from billing import Billing,settings,PUBLIC_ASSETS
 class BillingTests(unittest.TestCase):
+    def test_all_homepage_scripts_and_styles_are_public(self):
+        html=(Path(__file__).resolve().parents[1]/'dist/index.html').read_text()
+        for asset in re.findall(r'(?:src|href)="([^"#][^"]*\.(?:js|css)(?:\?[^"]*)?)"',html):self.assertIn('/'+asset.split('?')[0],PUBLIC_ASSETS)
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.pilot=Pilot(Path(self.tmp.name)/'db.sqlite',lambda *args:[],lambda id:None,threading.BoundedSemaphore(2));self.env={'STRIPE_SECRET_KEY':'sk_test_testonly','STRIPE_PRICE_ID':'price_test','STRIPE_WEBHOOK_SECRET':'whsec_test','PUBLIC_BASE_URL':'http://127.0.0.1:8796','BILLING_ENABLED':'true','GEMINI_API_KEY':'test-only','GEMINI_STUDIO_ENABLED':'true'};self.order=str(uuid.uuid4());self.subscription={'paid':True,'orderId':self.order,'customerId':'cus_test','subscriptionId':'sub_test','status':'active','periodEnd':int(time.time())+86400,'cancelAtPeriodEnd':False,'active':True};self.billing=Billing(self.pilot,self.env,self.provider)
     def tearDown(self):self.pilot.pool.shutdown(wait=True);self.tmp.cleanup()
