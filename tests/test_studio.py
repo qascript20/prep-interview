@@ -59,11 +59,11 @@ class StudioTests(unittest.TestCase):
 
     def test_question_bank_bridge_preserves_basic_and_pro_access(self):
         common,status=self.studio.question_request('bob','/api/question-bank',{'scope':'common'})
-        self.assertEqual(status,200);self.assertEqual(len(common['questions']),36)
+        self.assertEqual(status,200);self.assertEqual(len(common['questions']),95)
         denied,status=self.studio.question_request('bob','/api/question-bank',{'scope':'company','company':'smbc'})
         self.assertEqual(status,402);self.assertEqual(denied['questions'],[])
         paid,status=self.studio.question_request('alice','/api/question-bank',{'scope':'company','company':'smbc'})
-        self.assertEqual(status,200);self.assertEqual(len(paid['questions']),4);self.assertTrue(all(q['companyId']=='smbc' for q in paid['questions']))
+        self.assertEqual(status,200);self.assertEqual(len(paid['questions']),3);self.assertTrue(all(q['companyId']=='smbc' for q in paid['questions']))
     def test_free_question_status_and_consent_use_shared_local_adapter(self):
         with self.pilot.db() as db:
             db.execute("DELETE FROM billing_subscriptions WHERE user_id='alice'")

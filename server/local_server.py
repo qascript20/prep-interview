@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only PrepSpace server with bounded, macOS-sandboxed Java/Python runs.
+"""Loopback-only InterviewSpace AI server with bounded, macOS-sandboxed Java/Python runs.
 Not a multi-tenant/public code execution service. It fails closed without sandbox-exec.
 """
 import argparse,errno,json,os,re,resource,shutil,signal,subprocess,sys,tempfile,threading,time,uuid
@@ -254,9 +254,8 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8796);parser.add_argument('--self-test',action='store_true');args=parser.parse_args()
     READY=self_test()
     if args.self_test:print(json.dumps({'sandbox':READY,'java':JAVA.is_file() and JAVAC.is_file(),'python':str(PYTHON)}));return 0 if READY else 1
-    if not READY:raise SystemExit('Local execution sandbox self-test failed; no server was started.')
     server=Server(('127.0.0.1',args.port),Handler);server.origins={'http://127.0.0.1:'+str(args.port),'http://localhost:'+str(args.port)}
-    print('PrepSpace local editor and compiler: http://127.0.0.1:'+str(args.port),flush=True)
+    print('InterviewSpace AI local site: http://127.0.0.1:'+str(args.port)+' (code execution '+('enabled' if READY else 'disabled: sandbox self-test failed')+')',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:

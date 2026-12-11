@@ -1,0 +1,19 @@
+{
+  "name": "interviewspace-interviewer-video-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "remotion studio src/index.ts",
+    "render": "node scripts/render-assets.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "remotion": "4.0.549",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

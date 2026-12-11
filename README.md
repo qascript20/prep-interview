@@ -26,6 +26,8 @@ Stripe returns and signed webhooks verify the customer, order, configured recurr
 
 ## Local setup
 
+The site starts independently of the isolated code runner. If the local sandbox self-test fails, the interview and study pages remain available while code execution is reported unavailable; do not bypass the sandbox. Check `http://127.0.0.1:8796/api/runtimes` for the current runtime status.
+
 ```sh
 npm ci --cache /private/tmp/prepspace-npm-cache
 npm run build
@@ -51,7 +53,7 @@ Create the recurring Price and enable Stripe's customer portal in the Stripe Das
 
 ## Privacy and verification
 
-The permanent Gemini and Stripe keys remain server-side. Free and subscriber interviews use Gemini 3.5 Flash-Lite with structured responses, after consent and deterministic content checks. Raw audio uploads and direct Live sessions are no longer used. Optional voice input requires installed on-device English transcription and explicit review/send of the editable text; unsupported browsers require typed input. Questions, explanations and illustrative answers use Gemini 3.8 Flash-Lite TTS with Leda. A labelled local browser voice is the fallback; written text remains available if speech fails.
+The permanent Gemini and Stripe keys remain server-side. Free and subscriber interviews use Gemini 3.5 Flash-Lite with structured responses, after consent and deterministic content checks. Raw audio uploads and direct Live sessions are no longer used. Optional voice input requires installed on-device English transcription and explicit review/send of the editable text; unsupported browsers require typed input. Interview questions, explanations and illustrative answers are spoken with the browser Web Speech API by default, using an English UK or US voice where available. Device and browser voice availability varies; speech may be local or use vendor processing according to device settings. Written text remains available if synthesis is unsupported or fails.
 
 `hosted/content-moderation.mjs` blocks detected abuse/threats and common confidential-data patterns before interview processing, and checks model output before storage, display and speech. Company queries are checked before Wikidata traffic. Rejections return broad categories without echoing detected content, do not consume a question and preserve the editable draft. Checks primarily cover English and common credential/PII/financial patterns; they do not guarantee detection of every secret or confidential business fact. Use fictional placeholders. See the public Privacy page for processing and limitations.
 
@@ -87,3 +89,10 @@ The public `#/plans` page compares Basic (£0) and Pro (£9.99/month). Basic inc
 `#/questions` is the common bank and is available on Basic and Pro, including anonymous public reading. It contains 36 original questions across all five rounds, with suggested answers, key points and follow-up prompts. `#/questions?scope=company` is the Pro bank, initially containing 28 original practice questions across SMBC, JPMorgan Chase, HSBC, Goldman Sachs, Amazon, Microsoft and Google. Company collections are representative preparation, not reported or verified employer interview questions.
 
 `content/question-banks.json` remains server-side. `/api/question-bank?scope=common` returns only common questions and public company metadata. Company-scope requests verify the current subscription before returning question content; Basic users get HTTP 402 and an upgrade prompt. The local Python bridge and hosted Worker use the same handler. Filters cover role, round, language and company, with search kept in page memory. Reading the bank does not call Gemini or consume an interview/resume allowance. The coding lab and full learning library remain Pro resources.
+
+
+## Remotion interviewer prototype
+
+`video-studio/` is an isolated Remotion project used only to generate reusable, silent 720p H.264 clips. Run `npm install --prefix video-studio`, `cd video-studio && npm run preview`, or `npm run render` from that directory. The render script writes six five-second state clips and a manifest to `dist/assets/interviewer/nova/`; the website uses normal HTML video and browser speech, not a Remotion Player or rendering service. The current source is a still portrait with gentle camera framing movement; it does not animate facial expression or lip-sync. Obtain properly licensed, consented source video before producing authentic idle/listening/speaking footage. The website falls back to its poster if video playback is unavailable and disables movement for reduced-motion preferences.
+
+The six current silent clips total about 2.2 MB. A fresh interview may fetch up to that amount; 10,000 uncached interviews would be roughly 22 GB of transfer. This is an upper planning estimate before browser caching, and the production host may charge for egress. Browser/OS speech adds no per-minute application API fee.

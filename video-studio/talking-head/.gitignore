@@ -1,0 +1,10 @@
+.venv*/
+uv-cache/
+uv-python/
+toolchain-uv/
+hf-cache/
+weights/
+.cache/
+__pycache__/
+*.pyc
+output/*.mp4

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "persona": "Nova",
+  "disclosure": "AI-generated interviewer. The prototype uses a generated still with subtle camera movement; it does not create facial animation or lip synchronization.",
+  "resolution": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSeconds": 5
+  },
+  "fallback": "/nova-interview-room-demo-v2.png",
+  "states": {
+    "idle": "/assets/interviewer/nova/idle.mp4",
+    "listening": "/assets/interviewer/nova/listening.mp4",
+    "thinking": "/assets/interviewer/nova/thinking.mp4",
+    "speaking": "/assets/interviewer/nova/speaking.mp4",
+    "welcome": "/assets/interviewer/nova/welcome.mp4",
+    "completed": "/assets/interviewer/nova/completed.mp4"
+  }
+}
